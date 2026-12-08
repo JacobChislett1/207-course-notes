@@ -2,6 +2,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Exercise (Chapter: APIs, JSON, and Files) — reading data from a file into objects.
@@ -109,7 +111,16 @@ public class NumberTriangle {
     //       value of wherever you ended up. An empty path means "stay here".
     //       Hint: String#charAt(int) and String#length() are all you need for the
     //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    NumberTriangle current = this;
+    for (char c : path.toCharArray()) {
+      if (c == 'l') {
+        current = current.left;
+      }
+      else{
+        current = current.right;
+      }
+    }
+    return current.getRoot();
   }
 
   /**
@@ -173,21 +184,50 @@ public class NumberTriangle {
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
+    List<NumberTriangle> prev_row = new ArrayList<>();
+    List<NumberTriangle> current_row = new ArrayList<>();
 
     String line = br.readLine();
+    // handle the first line separately
+    top = new NumberTriangle(Integer.parseInt(line));
+    line = br.readLine();
+    prev_row = List.of(top);
+
     while (line != null) {
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-      System.out.println(line);
+      // System.out.println(line);
 
       // TODO: process the line. Splitting it on spaces gives you the numbers in
       //       this row; make a NumberTriangle for each one, then wire this row up
       //       as the children of the previous row. Remember the aliasing: the
       //       right child of one node is the left child of the next node over.
+      int index = 0;
+      for (String val : line.split(" ")) {
+        int numerical_val = Integer.parseInt(val);
+        NumberTriangle tri = new NumberTriangle(numerical_val);
+        current_row.add(tri);
+        if (index == 0) {
+          prev_row.get(index).setLeft(tri);
+        }
+        if (index == prev_row.size()) {
+          prev_row.get(index - 1).setRight(tri);
+        }
+        if (index != 0 && index != prev_row.size()){
+          prev_row.get(index - 1).setRight(tri);
+          prev_row.get(index).setLeft(tri);
+        }
+
+        index += 1;
+      }
 
       // read the next line
       line = br.readLine();
+      index = 0;
+
+      prev_row = current_row;
+      current_row = new ArrayList<>();
     }
     br.close();
     return top;
