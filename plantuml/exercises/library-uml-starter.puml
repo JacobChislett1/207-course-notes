@@ -29,7 +29,37 @@ abstract class Item {
 
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
+class Book {
+    {static} - loanLengthWeeks : int = 3
+}
 
+class DVD {
+    {static} - loanLengthWeeks : int = 1
+}
+
+interface Borrowable {
+    {static} - loanLengthWeeks : int
+    {static} + getLoanLengthWeeks() : int
+}
+
+interface ReferenceOnly {
+
+}
+
+class Member {
+    + logIn(memberNumber : int) : void
+    + placeHold(item : Item) : void
+}
+
+class Librarian {
+    + addItem(item : Item) : void
+    + waiveFee(member : Member) : void
+}
+
+Borrowable <|.. Book
+Borrowable <|.. DVD
+Item <|-- Borrowable
+Item <|-- ReferenceOnly
 ' TODO: reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
 '       only some items realize?
